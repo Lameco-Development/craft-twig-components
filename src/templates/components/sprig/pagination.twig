@@ -79,7 +79,7 @@
 
 {# Macros #}
 {# single numeric link #}
-{% macro numericLink(url, number, current, class, activeClass) %}
+{% macro numericLink(url, number, current, class, activeClass = '') %}
   <li>
     <button sprig s-val:page="{{ number }}" s-swap="innerHTML show:top" {% if replace is defined and replace is not empty %} s-replace="{{ replace }}"{% endif %} s-indicator=".sprig-loader--js"
             class="transition-colors {{ class }} {{ current ? activeClass }}"
