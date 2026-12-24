@@ -301,3 +301,11 @@ Give the image that is likely the Largest Contentful Paint (a hero, a page heade
 ```
 
 Pass `lazyload` explicitly to override that default.
+
+## Releases
+
+[Conventional Commits](https://www.conventionalcommits.org/) decide the next version: `fix:` raises the patch version (as do `perf:`, `revert:` and `chore:`), `feat:` the minor version and a breaking change (`feat!:` or a `BREAKING CHANGE:` footer) the major version. Other types, and subjects without a type such as Renovate's, release nothing on their own.
+
+Once `main` holds a commit that calls for a release, [release-please](https://github.com/googleapis/release-please) opens a release pull request with that version and its `CHANGELOG.md` entry, and updates it on every push.
+
+Merging the release pull request creates the tag (without a `v`, for example `1.4.2`) and the GitHub release; Packagist picks up the tag. Do not create tags for `main` by hand. Releases from the `0.0.x` branch are still tagged by hand.
