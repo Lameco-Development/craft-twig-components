@@ -230,6 +230,13 @@
 ## FontAwesome
 
 The Component Library uses FontAwesome for icons used in fallback logic if nothing in the themeConfig is defined.
+The library does not install FontAwesome: the site does. Add these packages to the `package.json` of the site, even if its own templates do not use them, because the list of icons below imports them:
+
+- `@fortawesome/fontawesome-svg-core`
+- `@fortawesome/free-brands-svg-icons`
+- `@fortawesome/pro-regular-svg-icons`
+- `@fortawesome/pro-solid-svg-icons`
+
 In the `fontawesome.ts` file import the pre-defined icons using:
 ```js 
 import { twigComponentsFontAwesomeIcons } from "../../../vendor/lameco/craft-twig-components/src/assets/ts/fontAwesome";
