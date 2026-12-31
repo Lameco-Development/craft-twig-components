@@ -46,10 +46,11 @@ jobs:
       - name: Committed assets match the build
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
-          changes=$(git status --porcelain)
-          if [ -n "$changes" ]; then
+          # Staged, because that ignores line ends: the build copies photoswipe.css with CRLF
+          # over the LF version in Git, and some Git versions report that as a change.
+          git add --all
+          if ! git diff --cached --quiet; then
             echo '::error::The build changes committed files. Run "yarn build" and commit the result.'
-            printf '%s\n' "$changes"
-            git --no-pager diff --stat
+            git --no-pager diff --cached --name-status
             exit 1
           fi
