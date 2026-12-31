@@ -3,7 +3,6 @@ export default ({ command }) => ({
   build: {
     emptyOutDir: true,
     manifest: true,
-    watch: true,
     outDir: "./src/assetbundles/CraftTwigComponents/dist",
     rollupOptions: {
       input: {

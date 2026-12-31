@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci-ok:
+    name: ci / ci-ok
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      # Without php-version it takes the platform version from composer.lock.
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      # The PHP and asset checks do not depend on each other: one run shows both.
+      - name: composer.json and composer.lock are valid
+        run: composer validate --no-check-publish --no-plugins
+      - name: Composer packages install
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: PHP files have no syntax errors
+        if: ${{ !cancelled() }}
+        run: git ls-files -z '*.php' | xargs -0 -n 1 php -l
+      - name: Assets build
+        id: build
+        if: ${{ !cancelled() }}
+        run: |
+          corepack yarn install --immutable
+          corepack yarn build
+      - name: Committed assets match the build
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          # Staged, because that ignores line ends: the build copies photoswipe.css with CRLF
+          # over the LF version in Git, and some Git versions report that as a change.
+          git add --all
+          if ! git diff --cached --quiet; then
+            echo '::error::The build changes committed files. Run "yarn build" and commit the result.'
+            git --no-pager diff --cached --name-status
+            exit 1
+          fi
